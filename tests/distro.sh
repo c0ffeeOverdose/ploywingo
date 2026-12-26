@@ -16,7 +16,7 @@ cargo vendor --locked "$tmp/vendor" > "$tmp/.cargo/config.toml" 2>"$tmp/vendor.l
     tail -20 "$tmp/vendor.log" >&2
     exit 1
 }
-tar cf - Cargo.toml Cargo.lock src tests data flatpak -C "$tmp" .cargo |
+tar cf - Cargo.toml Cargo.lock src tests data flatpak install.sh -C "$tmp" .cargo |
     podman run --rm -i -v "$(rustc --print sysroot):/opt/rust:ro" -v "$tmp/vendor:$tmp/vendor:ro" "$image" bash -euc '
         source /etc/os-release
         echo "$PRETTY_NAME"
