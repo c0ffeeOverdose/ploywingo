@@ -14,7 +14,7 @@ jobs:
       online: true
 
   release:
-    name: Draft prerelease
+    name: Publish release
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -25,7 +25,7 @@ jobs:
         with:
           name: ploywingo-x86_64
           path: dist
-      - name: Attach the verified bundle and source
+      - name: Publish the verified bundle and source
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,5 +33,5 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --draft --prerelease --title "Ploywingo $TAG" --generate-notes \
+            --latest --title "Ploywingo $TAG" --generate-notes \
             Ploywingo.flatpak Ploywingo-linux-x86_64.tar.gz Ploywingo-source.tar.gz SHA256SUMS
