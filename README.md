@@ -1,9 +1,15 @@
 <h1 align="center">
   <img src="data/icons/ploywingo.svg" width="80" alt=""><br>
-  Ploywingo
+  Ploywingo — LINE for Linux
 </h1>
 
-<p align="center">An unofficial launcher for the Windows version of LINE on Linux.</p>
+<p align="center">Run the Windows version of LINE Messenger on Linux with Wine and Flatpak.<br>
+Ploywingo is an unofficial launcher.</p>
+
+<p align="center">
+  English · <a href="README.th.md">ภาษาไทย</a> ·
+  <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a>
+</p>
 
 <p align="center">
   <img src="data/first-launch.png" width="440" alt="Ploywingo offering to download the LINE installer or open a local copy">
@@ -11,7 +17,8 @@
 
 <p align="center">
   <a href="#installation">Installation</a> ·
-  <a href="https://github.com/c0ffeeOverdose/ploywingo/issues">Issues</a> ·
+  <a href="https://github.com/c0ffeeOverdose/ploywingo-line-for-linux/releases">Releases</a> ·
+  <a href="https://github.com/c0ffeeOverdose/ploywingo-line-for-linux/issues">Issues</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
@@ -34,7 +41,7 @@ the GNOME 50 runtime, GTK 4, `desktop-file-utils`, and `curl`. To install the
 latest published release, run:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/c0ffeeOverdose/ploywingo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/c0ffeeOverdose/ploywingo-line-for-linux/main/install.sh | bash
 ```
 
 This downloads the latest published release, verifies its SHA256 checksum,
@@ -42,7 +49,7 @@ and installs or updates **Ploywingo** and **Ploywingo Folders** for your user.
 Run the same command again to update.
 
 Or download `Ploywingo-linux-x86_64.tar.gz` manually from
-[Releases](https://github.com/c0ffeeOverdose/ploywingo/releases), extract it,
+[Releases](https://github.com/c0ffeeOverdose/ploywingo-line-for-linux/releases), extract it,
 and run `./Ploywingo/install.sh`. The folder settings app runs on Linux so it
 can change the Flatpak permissions you select. The standalone
 `Ploywingo.flatpak` contains only the launcher.
@@ -108,7 +115,7 @@ If LINE freezes, open Ploywingo and try **Close LINE**. **Force quit…**
 can discard unsent messages. If that fails, report whether a file dialog
 appeared and whether you could dismiss it.
 
-Open **Menu → Diagnostics** and [file an issue](https://github.com/c0ffeeOverdose/ploywingo/issues/new/choose)
+Open **Menu → Diagnostics** and [file an issue](https://github.com/c0ffeeOverdose/ploywingo-line-for-linux/issues/new/choose)
 with your Flatpak build, Linux distribution, desktop, and the last step that
 worked. Leave out login codes, QR codes, and chat history.
 If LINE reports `NO_SIGNATURE` or `INVALID_SIGNATURE` for a DLL, select

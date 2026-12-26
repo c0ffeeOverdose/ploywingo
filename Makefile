@@ -91,7 +91,8 @@ archive: folders
 	tar --owner=0 --group=0 --numeric-owner --transform='s,^,Ploywingo/,' -C .work/package \
 		-czf "$(CURDIR)/dist/Ploywingo-linux-x86_64.tar.gz" install.sh flatpak .work/commit dist ploywingo-folders $(APP_ID).Folders.desktop
 	tar --sort=name --owner=0 --group=0 --numeric-owner --transform='s,^,ploywingo/,' \
-		-czf dist/Ploywingo-source.tar.gz README.md CONTRIBUTING.md SECURITY.md LICENSE .gitignore Cargo.toml Cargo.lock \
+		-czf dist/Ploywingo-source.tar.gz README.md README.th.md README.ja.md README.zh-TW.md \
+		CONTRIBUTING.md SECURITY.md LICENSE .gitignore Cargo.toml Cargo.lock \
 		Makefile install.sh src data flatpak tests .github -C .work third-party/wine-11.23.tar.gz \
 		third-party/wine-arch-11.23-1.tar.gz third-party/osslsigncode-2.16.tar.gz
 	bash tests/archive.sh

@@ -6,7 +6,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 expected="$tmp/expected/ploywingo"
 mkdir -p "$expected/third-party" "$tmp/actual"
-cp -a src data tests flatpak .github README.md CONTRIBUTING.md SECURITY.md \
+cp -a src data tests flatpak .github README.md README.th.md README.ja.md README.zh-TW.md \
+    CONTRIBUTING.md SECURITY.md \
     LICENSE .gitignore Cargo.toml Cargo.lock Makefile install.sh "$expected/"
 cp -a .work/third-party/{wine-11.23,wine-arch-11.23-1,osslsigncode-2.16}.tar.gz \
     "$expected/third-party/"

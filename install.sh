@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo=c0ffeeOverdose/ploywingo
+repo=c0ffeeOverdose/ploywingo-line-for-linux
 
 release_tag() {
     if [[ -n ${PLOYWINGO_VERSION:-} ]]; then
