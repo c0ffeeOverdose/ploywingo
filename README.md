@@ -30,16 +30,20 @@ copies of Wine’s DLLs are signed. LINE or Wine updates may require a repair.
 ## Installation
 
 On x86_64 Linux with X11 or XWayland, install [Flatpak](https://flatpak.org/setup/),
-the GNOME 50 runtime, GTK 4 and `desktop-file-utils`. If you have the alpha
-package, extract `Ploywingo-linux-x86_64.tar.gz` and run:
+the GNOME 50 runtime, GTK 4, `desktop-file-utils`, and `curl`. To install the
+latest published release, run:
 
 ```sh
-./Ploywingo/install.sh
+curl -fsSL https://raw.githubusercontent.com/c0ffeeOverdose/ploywingo/main/install.sh | bash
 ```
 
-The installer checks the bundled files and installs **Ploywingo** and
-**Ploywingo Folders** for your user. The folder settings app runs on Linux
-so it can change the Flatpak permissions you select. The standalone
+This downloads the latest published release, verifies its SHA256 checksum,
+and installs **Ploywingo** and **Ploywingo Folders** for your user.
+
+Or download `Ploywingo-linux-x86_64.tar.gz` manually from
+[Releases](https://github.com/c0ffeeOverdose/ploywingo/releases), extract it,
+and run `./Ploywingo/install.sh`. The folder settings app runs on Linux so it
+can change the Flatpak permissions you select. The standalone
 `Ploywingo.flatpak` contains only the launcher.
 
 ## Build and install
