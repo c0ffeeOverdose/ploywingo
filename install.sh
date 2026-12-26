@@ -27,7 +27,7 @@ if [[ $(uname -m) != x86_64 ]]; then
     echo 'Ploywingo requires x86_64 Linux.' >&2
     exit 1
 fi
-for tool in curl tar sha256sum flatpak; do
+for tool in curl tar sha256sum flatpak desktop-file-install; do
     command -v "$tool" >/dev/null || {
         echo "Missing required command: $tool" >&2
         exit 1
