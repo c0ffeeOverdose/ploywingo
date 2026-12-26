@@ -26,7 +26,7 @@ if grep -Fxq "$id" <<<"$apps"; then
     echo 'Quit Ploywingo and LINE before running make install.' >&2
     exit 1
 fi
-flatpak install --user --noninteractive --bundle dist/Ploywingo.flatpak
+flatpak install --user --noninteractive --or-update --bundle dist/Ploywingo.flatpak
 installed=$(flatpak info --user --show-commit "$id//$branch")
 if [[ $installed != "$expected" ]]; then
     echo "Installed commit $installed differs from build $expected." >&2

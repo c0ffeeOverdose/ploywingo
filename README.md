@@ -38,7 +38,8 @@ curl -fsSL https://raw.githubusercontent.com/c0ffeeOverdose/ploywingo/main/insta
 ```
 
 This downloads the latest published release, verifies its SHA256 checksum,
-and installs **Ploywingo** and **Ploywingo Folders** for your user.
+and installs or updates **Ploywingo** and **Ploywingo Folders** for your user.
+Run the same command again to update.
 
 Or download `Ploywingo-linux-x86_64.tar.gz` manually from
 [Releases](https://github.com/c0ffeeOverdose/ploywingo/releases), extract it,

@@ -18,13 +18,19 @@ case $1 in
         echo "$id.Other"
         if [[ $scenario == running ]]; then echo "$id"; fi ;;
     install)
-        [[ "$*" == 'install --user --noninteractive --bundle dist/Ploywingo.flatpak' ]]
-        touch installed ;;
+        [[ "$*" == 'install --user --noninteractive --or-update --bundle dist/Ploywingo.flatpak' ]]
+        touch installed
+        if [[ $scenario == update ]]; then touch updated; fi ;;
     info)
         [[ "$*" == "info --user --show-commit $id//alpha" ]]
         if [[ $scenario == current ]]; then echo "$commit"; exit 0; fi
-        if [[ ! -e installed ]]; then exit 1; fi
-        if [[ $scenario == mismatch ]]; then echo old; else echo "$commit"; fi ;;
+        if [[ ! -e installed ]]; then
+            if [[ $scenario == update ]]; then echo old; exit 0; fi
+            exit 1
+        fi
+        if [[ $scenario == mismatch ]]; then echo old
+        elif [[ $scenario == update && ! -e updated ]]; then echo old
+        else echo "$commit"; fi ;;
     *) exit 2 ;;
 esac
 EOF
@@ -33,7 +39,7 @@ chmod +x bin/flatpak
 check() {
     export scenario=$1
     local status=0
-    rm -f installed
+    rm -f installed updated
     bash flatpak/install.sh "$id" alpha >log 2>&1 || status=$?
     if [[ -e installed ]]; then status+=:installed; fi
     if [[ $status != "$2" ]]; then
@@ -54,5 +60,6 @@ check unavailable 1
 check running 1
 check mismatch 1:installed
 check stopped 0:installed
+check update 0:installed
 echo altered >> dist/Ploywingo.flatpak
 check corrupted 1
