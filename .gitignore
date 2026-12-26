@@ -1,0 +1,13 @@
+# Rust build output. Keep Cargo.lock under version control.
+/target/
+
+# Flatpak downloads, SDK builds, test logs, and release bundles
+/.work/
+/dist/
+
+# Local workspace settings and editor backups
+/.opencode/
+/.idea/
+/.vscode/
+*.swp
+*~

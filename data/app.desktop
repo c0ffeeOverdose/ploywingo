@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ploywingo
+Comment=Unofficial launcher for LINE using Wine
+Keywords=LINE;Wine;
+Exec=ploywingo
+Icon=io.github.c0ffeeoverdose.Ploywingo
+Terminal=false
+Categories=Utility;
+StartupNotify=true

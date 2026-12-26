@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ploywingo Folders
+Comment=Choose which Linux folders LINE can access
+Exec=ploywingo-folders
+Icon=io.github.c0ffeeoverdose.Ploywingo
+Categories=Settings;

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      online:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Source tests (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian, ubuntu, fedora, arch]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+      - run: bash tests/distro.sh "${{ matrix.distro }}"
+
+  package:
+    name: Build and test the x86_64 Flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install build and display dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make flatpak flatpak-builder ostree appstream desktop-file-utils \
+            libgtk-4-dev libadwaita-1-dev dbus-x11 xvfb xauth
+          sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install --system --noninteractive --no-related flathub \
+            org.gnome.Platform//50 org.gnome.Sdk//50 org.freedesktop.Sdk.Extension.rust-stable//25.08
+      - run: make lint
+      - run: make test
+      - run: make flatpak
+      - name: Test the bundle in a disposable installation
+        env:
+          GTK_A11Y: none
+          GSK_RENDERER: cairo
+          SMOKE_ARGS: ${{ inputs.online && '--sessions --online' || '--sessions' }}
+        run: xvfb-run -a dbus-run-session -- make smoke
+      - run: make archive
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ploywingo-x86_64
+          path: |
+            dist/Ploywingo.flatpak
+            dist/Ploywingo-linux-x86_64.tar.gz
+            dist/Ploywingo-source.tar.gz
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

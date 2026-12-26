@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.c0ffeeoverdose.Ploywingo</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <url type="homepage">https://github.com/c0ffeeOverdose/ploywingo</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+  </content_rating>
+  <name>Ploywingo</name>
+  <summary>Test the Windows version of LINE on Linux with Wine</summary>
+  <developer id="io.github.c0ffeeoverdose">
+    <name>Ploywingo contributors</name>
+  </developer>
+  <description>
+    <p>Ploywingo is an unofficial launcher for the Windows version of LINE.
+    It includes Wine and uses a separate profile for the app.</p>
+    <p>Download the installer or select a local copy. Ploywingo verifies the
+    installer before running it. Both options require an internet connection.</p>
+    <p>The launcher signs DLLs in the Wine profile with a local certificate
+    that uses Microsoft’s name. Microsoft did not issue this certificate.</p>
+    <p>This alpha is for compatibility testing. Ploywingo is independent
+    of LY Corporation.</p>
+  </description>
+  <launchable type="desktop-id">io.github.c0ffeeoverdose.Ploywingo.desktop</launchable>
+  <provides>
+    <binary>ploywingo</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+</component>

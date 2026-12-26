@@ -1,0 +1,160 @@
+app-id: io.github.c0ffeeoverdose.Ploywingo
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: ploywingo
+finish-args:
+  - --env=TMPDIR=/var/tmp
+  - --share=network
+  - --share=ipc
+  - --allow=multiarch
+  - --socket=x11
+  - --socket=wayland
+  - --talk-name=org.kde.StatusNotifierWatcher
+
+modules:
+  - name: wine
+    buildsystem: simple
+    build-commands:
+      - tar -xf wine.pkg.tar.zst -C /app --strip-components=1 usr/bin usr/lib/wine usr/share/wine
+      - install -Dm644 wine-license /app/share/licenses/$FLATPAK_ID/wine-license
+      - |
+        dest=/app/share/licenses/$FLATPAK_ID/wine
+        mkdir -p "$dest"
+        tar -xzf wine-source.tar.gz --strip-components=1 -C "$dest" --wildcards \
+          '*/AUTHORS' '*/LICENSE*' '*/COPYING*' '*/COPYRIGHT*'
+        test -s "$dest/libs/capstone/LICENSE.TXT"
+        test -s "$dest/libs/tiff/COPYRIGHT"
+        echo 'This software is based in part on the work of the Independent JPEG Group.' > "$dest/JPEG-NOTICE"
+      - test "$(wine --version)" = wine-11.23
+    sources:
+      - type: file
+        url: https://codeload.github.com/wine-mirror/wine/tar.gz/refs/tags/wine-11.23
+        dest-filename: wine-source.tar.gz
+        sha256: 8e44c3759cf8eaf123f18b447c42afa198ffa674033408717f65f54e2ad177a6
+      - type: file
+        url: https://archive.archlinux.org/packages/w/wine/wine-11.23-1-x86_64.pkg.tar.zst
+        dest-filename: wine.pkg.tar.zst
+        sha256: b75cfc69e706f19c2b32dbf85cd72c1e1ac1035d591a050601e4833e31b713ee
+      - type: file
+        url: https://raw.githubusercontent.com/wine-mirror/wine/wine-11.23/COPYING.LIB
+        dest-filename: wine-license
+        sha256: e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c
+
+  - name: osslsigncode
+    buildsystem: simple
+    build-commands:
+      - cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE=/bin/false
+      - cmake --build build --target osslsigncode
+      - install -Dm755 build/osslsigncode /app/bin/osslsigncode
+      - install -Dm644 -t /app/share/licenses/$FLATPAK_ID COPYING.txt LICENSE.txt
+      - osslsigncode --version
+      - |
+        for name in codesigningrootr45 timestamprootr45; do
+          mkdir -p /app/share/ploywingo
+          openssl x509 -inform DER -in "$name.crt" -out "/app/share/ploywingo/$name.pem"
+        done
+    sources:
+      - type: archive
+        url: https://github.com/mtrojnar/osslsigncode/archive/2.16.tar.gz
+        sha256: c8fce7cdb0f1643d98a6689cb3106fda8265f17014fd7912856c9473f9b141a7
+      - type: file
+        url: https://secure.globalsign.com/cacert/codesigningrootr45.crt
+        sha256: 7b9d553e1c92cb6e8803e137f4f287d4363757f5d44b37d52f9fca22fb97df86
+      - type: file
+        url: https://secure.globalsign.com/cacert/timestamprootr45.crt
+        sha256: 2bcbbfd66282c680491c8cd7735fdbbab7a8079b127bec60c535976834399af7
+
+  - name: fonts
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 -t /app/share/fonts NotoEmoji.ttf NotoSansCJKjp-Regular.otf
+      - unzip -jq seed.zip 'LINE_Seed_Sans_TH_V1.003/Desktop/TTF/*.ttf' -x '*_Th.ttf' -d /app/share/fonts
+      - install -Dm644 -t /app/share/licenses/$FLATPAK_ID emoji-license
+      - |
+        { echo '© LY Corporation'; tail -n +2 emoji-license; } > /app/share/licenses/$FLATPAK_ID/seed-license
+        { echo '© 2014-2021 Adobe (http://www.adobe.com/).'; cat cjk-license; } > /app/share/licenses/$FLATPAK_ID/cjk-license
+    sources:
+      - type: file
+        url: https://seed.line.me/src/images/fonts/LINE_Seed_Sans_TH.zip
+        dest-filename: seed.zip
+        sha256: 9ec666c8b0a325bb24c749cc17bee8dd76ab718a5ca78f8a22930d3d4a60778d
+      - type: file
+        url: https://raw.githubusercontent.com/google/fonts/main/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf
+        dest-filename: NotoEmoji.ttf
+        sha256: de6c18832938afc99caf132b39d6a30a19bac7f2e812e28db2535b4608d27551
+      - type: file
+        url: https://raw.githubusercontent.com/google/fonts/main/ofl/notoemoji/OFL.txt
+        dest-filename: emoji-license
+        sha256: 500bb1ccf43df7bbb522112f9133a52b16e1c35e809632f5d8609b179152de5b
+      - type: file
+        url: https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf
+        sha256: 68a3fc98800b2a27b371f2fb79991daf3633bd89309d4ffaa6946fd587f375b5
+      - type: file
+        url: https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE
+        dest-filename: cjk-license
+        sha256: 6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2
+
+  - name: ploywingo
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_NET_OFFLINE: 'true'
+    build-commands:
+      - cargo build --frozen --release --bin ploywingo --bin font-config
+      - rustc --edition=2024 --emit=obj -C panic=abort -O src/show-line.rs -o show-line.o
+      - winegcc -m64 -mwindows -o show-line.exe show-line.o -luser32
+      - install -Dm755 show-line.exe.so /app/libexec/show-line.exe.so
+      - install -Dm755 target/release/ploywingo /app/bin/ploywingo
+      - target/release/font-config /app/share/ploywingo
+      - install -Dm644 LICENSE /app/share/licenses/$FLATPAK_ID/LICENSE
+      - |
+        for crate in vendor/*; do
+          for notice in "$crate"/[Ll][Ii][Cc][Ee][Nn]* "$crate"/NOTICE* "$crate"/COPYING*; do
+            test -f "$notice" || continue
+            install -Dm644 "$notice" "/app/share/licenses/$FLATPAK_ID/rust/${notice#vendor/}"
+          done
+        done
+      - install -Dm644 data/app.desktop /app/share/applications/$FLATPAK_ID.desktop
+      - install -Dm644 data/icons/ploywingo.svg /app/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
+      - install -Dm644 data/app.metainfo.xml /app/share/metainfo/$FLATPAK_ID.metainfo.xml
+      - ploywingo --help
+      - |
+        export FONTCONFIG_FILE=/app/share/ploywingo/fonts.conf
+        fc-match "Segoe UI" | grep LINESeedSansTH
+        fc-match "Segoe UI:weight=light" | grep LINESeedSansTH_Rg
+        fc-match "Segoe UI Semibold" | grep LINESeedSansTH_Bd
+        fc-match "Segoe UI:weight=bold" | grep LINESeedSansTH_Bd
+        fc-match "Segoe UI Emoji" | grep NotoEmoji
+        test -z "$(fc-list :color=true)"
+      - |
+        cargo test --frozen --release --no-run --bin ploywingo --message-format=json > tests.json
+        binary=$(jq -er 'select(.profile.test and .target.name == "ploywingo" and .executable != null) | .executable' tests.json)
+        install -Dm755 "$binary" /app/libexec/launcher-tests
+    sources:
+      - type: file
+        path: ../Cargo.toml
+      - type: file
+        path: ../Cargo.lock
+      - type: file
+        path: ../LICENSE
+      - type: dir
+        path: ../src
+        dest: src
+      - type: dir
+        path: ../data
+        dest: data
+      - type: dir
+        path: ../.work/vendor
+        dest: vendor
+      - type: inline
+        dest: .cargo
+        dest-filename: config.toml
+        contents: |
+          [source.crates-io]
+          replace-with = "vendored-sources"
+          [source.vendored-sources]
+          directory = "vendor"
